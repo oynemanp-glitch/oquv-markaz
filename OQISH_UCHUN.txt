@@ -1,0 +1,16 @@
+EduFlow CRM v2.0 — O'quv Markazi Boshqaruv Tizimi
+
+1. Arxivni (EduFlow_CRM_Pro.zip) bitta papkaga oching.
+2. 'index.html' faylini istalgan brauzerda (Chrome, Edge) oching.
+3. Kirish uchun standart login va parol:
+   Login: admin
+   Parol: 1234
+
+Ichidagi imkoniyatlar:
+- Interaktiv grafiklar (Chart.js)
+- O'quvchini 7 ta fandan bir nechtasiga ro'yxatdan o'tkazish oynasi
+- Elektron davomat (yo'qlama) jurnali
+- O'qituvchilarning 50% ulushli oylik maoshi kalkulyatori
+- Har bir o'quvchi uchun PDF/Print to'lov cheki (kvitansiya)
+- Tayyor SQLite INSERT kodlari generatori
+- 3 sahifali haqiqiy Excel (.xlsx) hisobotini yuklab olish

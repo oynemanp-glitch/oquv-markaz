@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduFlow CRM — To'liq O'quv Markazi Tizimi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- LOGIN OYNASI -->
+  <div id="loginScreen" class="login-overlay">
+    <div class="login-card">
+      <div class="brand-logo large"><i class="fa-solid fa-layer-group"></i></div>
+      <h2>EduFlow<span>.uz</span> CRM</h2>
+      <p>O'quv markazi boshqaruv tizimiga xush kelibsiz</p>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Login</label>
+          <input type="text" id="loginUser" value="admin" required>
+        </div>
+        <div class="form-group">
+          <label>Parol</label>
+          <input type="password" id="loginPass" value="1234" required>
+        </div>
+        <button type="submit" class="btn btn-primary full-width">
+          <i class="fa-solid fa-right-to-bracket"></i> Tizimga kirish
+        </button>
+      </form>
+      <small class="login-hint">Standart kirish: <b>admin</b> / <b>1234</b></small>
+    </div>
+  </div>
+
+  <!-- ASOSIY DASTUR -->
+  <div id="appContainer" class="app-layout hidden">
+    <!-- Yon Menyu (Sidebar) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo"><i class="fa-solid fa-layer-group"></i></div>
+        <div>
+          <h2>EduFlow<span>.uz</span></h2>
+          <small>Pro CRM v2.0</small>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <p class="nav-label">ASOSIY BO'LIMLAR</p>
+        <button class="nav-item active" onclick="switchSection('dashboard', this)">
+          <i class="fa-solid fa-chart-pie"></i> Boshqaruv & Grafiklar
+        </button>
+        <button class="nav-item" onclick="switchSection('attendance', this)">
+          <i class="fa-solid fa-calendar-check"></i> Elektron Davomat
+        </button>
+        <button class="nav-item" onclick="switchSection('subjects', this)">
+          <i class="fa-solid fa-book-open-reader"></i> 7 ta Fan & Maoshlar
+        </button>
+        <button class="nav-item" onclick="switchSection('sql', this)">
+          <i class="fa-solid fa-database"></i> SQLite Baza Kodlari
+        </button>
+
+        <p class="nav-label" style="margin-top: 22px;">TEZKOR AMALLAR</p>
+        <button class="nav-item highlight-btn" onclick="openRegisterModal()">
+          <i class="fa-solid fa-user-plus"></i> Yangi o'quvchi qo'shish
+        </button>
+        <button class="nav-item excel-btn" onclick="openExcelModal()">
+          <i class="fa-solid fa-file-excel"></i> Excel (.xlsx) yuklash
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="db-status">
+          <span class="pulse-dot"></span>
+          <div>
+            <strong>SQLite Baza Faol</strong>
+            <small>7 ta jadval ulangan</small>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="logout()">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Tizimdan chiqish
+        </button>
+      </div>
+    </aside>
+
+    <!-- Asosiy Kontent -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">O'quvchilar, Moliya va Analitika</h1>
+          <p class="subtitle">7 ta fan bo'yicha ro'yxat, davomat, to'lov cheklari va SQL eksport</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline" onclick="openExcelModal()">
+            <i class="fa-solid fa-download"></i> .XLSX Eksport
+          </button>
+          <button class="btn btn-primary" onclick="openRegisterModal()">
+            <i class="fa-solid fa-plus"></i> Ro'yxatdan o'tkazish
+          </button>
+        </div>
+      </header>
+
+      <!-- KPI Kartochkalari -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon blue"><i class="fa-solid fa-user-graduate"></i></div>
+          <div class="kpi-info">
+            <span>Jami O'quvchilar</span>
+            <h3 id="stat-students">0 nafar</h3>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon green"><i class="fa-solid fa-sack-dollar"></i></div>
+          <div class="kpi-info">
+            <span>Umumiy Tushum</span>
+            <h3 id="stat-revenue">0 so'm</h3>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon red"><i class="fa-solid fa-circle-exclamation"></i></div>
+          <div class="kpi-info">
+            <span>Jami Qarzdorlik</span>
+            <h3 id="stat-debt">0 so'm</h3>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon purple"><i class="fa-solid fa-star"></i></div>
+          <div class="kpi-info">
+            <span>O'rtacha Ball</span>
+            <h3 id="stat-avg-score">0 ball</h3>
+          </div>
+        </div>
+      </section>
+
+      <!-- BO'LIM 1: Boshqaruv Paneli & Grafiklar -->
+      <section id="sec-dashboard" class="content-section">
+        <div class="charts-grid">
+          <div class="card chart-box">
+            <h3>Fanlar kesimida o'quvchilar soni</h3>
+            <canvas id="subjectsChart" height="140"></canvas>
+          </div>
+          <div class="card chart-box">
+            <h3>Moliyaviy holat (To'langan vs Qarzdorlik)</h3>
+            <canvas id="financeChart" height="140"></canvas>
+          </div>
+        </div>
+
+        <div class="card table-card" style="margin-top: 24px;">
+          <div class="table-toolbar">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="searchInput" onkeyup="renderAll()" placeholder="Ism, familiya, telefon yoki fan nomi bo'yicha izlash...">
+            </div>
+            <div class="filter-group">
+              <select id="statusFilter" onchange="renderAll()">
+                <option value="all">Barcha holatlar</option>
+                <option value="Tolangan">To'liq to'laganlar</option>
+                <option value="Qarzdor">Qarzdor o'quvchilar</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>O'quvchi (F.I.SH)</th>
+                  <th>Aloqa</th>
+                  <th>Guruh</th>
+                  <th>Tanlagan Fanlari</th>
+                  <th>Ball</th>
+                  <th>Oylik To'lov</th>
+                  <th>To'lagan</th>
+                  <th>Holati</th>
+                  <th class="text-right">Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="students-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- BO'LIM 2: Elektron Davomat -->
+      <section id="sec-attendance" class="content-section hidden">
+        <div class="card">
+          <div class="table-toolbar">
+            <div>
+              <h3>Kunlik Elektron Davomat (Yo'qlama)</h3>
+              <p class="subtitle">Sana: <strong id="today-date">2026-12-09</strong> — O'quvchilarning darsga qatnashishini belgilang</p>
+            </div>
+            <button class="btn btn-success" onclick="saveAttendance()">
+              <i class="fa-solid fa-floppy-disk"></i> Davomatni saqlash
+            </button>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>O'quvchi</th>
+                  <th>Guruh</th>
+                  <th>Fanlari</th>
+                  <th>Holatni belgilash</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- BO'LIM 3: 7 ta Fanlar va O'qituvchilar Maoshi -->
+      <section id="sec-subjects" class="content-section hidden">
+        <div id="subjects-grid" class="subjects-grid"></div>
+      </section>
+
+      <!-- BO'LIM 4: SQLite Kodlari -->
+      <section id="sec-sql" class="content-section hidden">
+        <div class="card sql-card">
+          <div class="sql-header">
+            <div>
+              <h3>Avtomatik generatsiya qilingan SQLite kodi</h3>
+              <p>Barcha o'quvchilar, ro'yxatga olish, to'lovlar va davomat jadvallari uchun tayyor SQL so'rovlar.</p>
+            </div>
+            <button class="btn btn-primary" onclick="copySQL()">
+              <i class="fa-regular fa-copy"></i> Kodni nusxalash
+            </button>
+          </div>
+          <pre id="sql-output"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL 1: O'quvchini Ro'yxatdan O'tkazish -->
+  <div id="registerModal" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div>
+          <h3>Yangi o'quvchini ro'yxatdan o'tkazish</h3>
+          <p>Ma'lumotlar avtomatik tarzda SQLite bazasiga va Excel jadvaliga qo'shiladi</p>
+        </div>
+        <button class="close-btn" onclick="closeRegisterModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form onsubmit="handleRegister(event)" class="modal-body">
+        <div class="form-row two-cols">
+          <div class="form-group">
+            <label>Ism <span>*</span></label>
+            <input type="text" id="regIsm" required placeholder="Masalan: Jasurbek">
+          </div>
+          <div class="form-group">
+            <label>Familiya <span>*</span></label>
+            <input type="text" id="regFamiliya" required placeholder="Masalan: Abdullayev">
+          </div>
+        </div>
+
+        <div class="form-row three-cols">
+          <div class="form-group">
+            <label>Tug'ilgan sana <span>*</span></label>
+            <input type="date" id="regSana" value="2006-08-20" required>
+          </div>
+          <div class="form-group">
+            <label>Telefon raqam <span>*</span></label>
+            <input type="text" id="regTelefon" value="+99890" required>
+          </div>
+          <div class="form-group">
+            <label>Email manzili</label>
+            <input type="email" id="regEmail" placeholder="oquvchi@mail.uz">
+          </div>
+        </div>
+
+        <div class="form-row two-cols">
+          <div class="form-group">
+            <label>Guruhni tanlang (`Guruhlar`)</label>
+            <select id="regGuruh">
+              <option value="101">Python-101 (Backend)</option>
+              <option value="102">React-102 (Frontend)</option>
+              <option value="103">AI-103 (Data Science)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Kirish imtihoni bali (0-100)</label>
+            <input type="number" id="regBall" min="0" max="100" value="88">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Tayyorlanadigan fanlarni tanlang (`Fanlar` jadvalidan) <span>*</span></label>
+          <div id="modal-subjects-list" class="checkbox-grid"></div>
+        </div>
+
+        <div class="payment-summary-box">
+          <div>
+            <small>Tanlangan fanlar bo'yicha oylik to'lov:</small>
+            <h4 id="live-fee-total">0 so'm</h4>
+          </div>
+          <div class="form-group" style="margin: 0;">
+            <label>Hozir to'lanayotgan summa (so'm) <span>*</span></label>
+            <input type="number" id="regTolov" value="500000" min="0" step="50000" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeRegisterModal()">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Ro'yxatga olish va Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Excel (.xlsx) Yuklab Olish -->
+  <div id="excelModal" class="modal-backdrop hidden">
+    <div class="modal-window wide">
+      <div class="modal-header">
+        <div>
+          <h3>Excel (.xlsx) Hisobotini Yuklab Olish</h3>
+          <p>Fayl ichida 3 ta sahifa yaratiladi: <b>Umumiy_Hisobot</b>, <b>Fanlar_Maosh</b> va <b>Davomat</b></p>
+        </div>
+        <button class="close-btn" onclick="closeExcelModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="excel-preview-wrapper">
+          <table class="excel-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>F.I.SH</th>
+                <th>Telefon</th>
+                <th>Guruh</th>
+                <th>Fanlar</th>
+                <th>Jami To'lov</th>
+                <th>To'lagan</th>
+                <th>Qolgan Qarz</th>
+              </tr>
+            </thead>
+            <tbody id="excel-preview-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="file-badge"><i class="fa-solid fa-file-excel"></i> EduFlow_SQL_Baza_2026.xlsx</span>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-outline" onclick="closeExcelModal()">Yopish</button>
+          <button class="btn btn-success" onclick="downloadExcelFile()">
+            <i class="fa-solid fa-download"></i> Kompyuterga yuklab olish (.xlsx)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: To'lov Kvitansiyasi (Chek) -->
+  <div id="receiptModal" class="modal-backdrop hidden">
+    <div class="modal-window receipt-win">
+      <div id="receipt-print-area" class="receipt-paper">
+        <div class="receipt-top">
+          <h2>EduFlow.uz</h2>
+          <p>O'quv Markazi Rasmiy To'lov Kvitansiyasi</p>
+          <small id="rec-date">Sana: 2026-12-09</small>
+        </div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-rows" id="receipt-details"></div>
+        <div class="receipt-divider"></div>
+        <div class="receipt-bottom">
+          <p>To'lov muvaffaqiyatli qabul qilindi!</p>
+          <small>Tizim orqali tasdiqlangan elektron chek</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeReceiptModal()">Yopish</button>
+        <button class="btn btn-primary" onclick="window.print()">
+          <i class="fa-solid fa-print"></i> Chekni chop etish (PDF)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
